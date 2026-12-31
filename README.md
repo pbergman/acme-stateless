@@ -191,66 +191,48 @@ acme-stateless certificate:daemon \
 
 Install `acme-stateless` as a background renewal daemon on backend servers (Postfix/Dovecot, Unbound, HAProxy, etc.).
 
-### 1. Create `/etc/systemd/system/acme-stateless.service`
+### 1. Install the `.deb` Package (Debian / Ubuntu)
 
-```ini
-[Unit]
-Description=ACME Stateless Certificate Renewal Daemon
-Documentation=https://github.com
-After=network-online.target
-Wants=network-online.target
+Download the `.deb` package matching your target architecture (`amd64` or `arm64`) and storage needs from [GitHub Releases](https://github.com):
 
-[Service]
-Type=simple
-EnvironmentFile=-/etc/default/acme-stateless
+* `acme-stateless_<version>_linux_<arch>.deb` — Local filesystem storage (`file://`)
+* `acme-stateless-mysql_<version>_linux_<arch>.deb` — MySQL / MariaDB storage (`mysql://`)
+* `acme-stateless-all_<version>_linux_<arch>.deb` — All storage backends (`file://`, `mysql://`, `memory://`)
 
-# Default values if not overridden in /etc/default/acme-stateless
-Environment="ACME_STORAGE_DSN=file:///var/lib/acme-stateless"
-Environment="ACME_RENEW_BEFORE=720h"
-
-ExecStart=/usr/local/bin/acme-stateless certificate:daemon \
-  --storage "${ACME_STORAGE_DSN}" \
-  --tags "${ACME_CERT_TAGS}" \
-  --out-dir "${ACME_OUT_DIR}" \
-  --renew-before "${ACME_RENEW_BEFORE}" \
-  --reload-cmd "${ACME_RELOAD_CMD}" \
-  -vv
-
-Restart=on-failure
-RestartSec=30s
-
-# Graceful shutdown on SIGTERM
-KillSignal=SIGTERM
-TimeoutStopSec=15s
-
-# Ensure /var/lib/acme-stateless exists automatically
-StateDirectory=acme-stateless
-StateDirectoryMode=0700
-
-# Basic hardening (keeps root access so --reload-cmd can reload system services)
-NoNewPrivileges=no
-ProtectSystem=full
-ProtectHome=yes
-PrivateTmp=yes
-
-[Install]
-WantedBy=multi-user.target
+```bash
+sudo dpkg -i acme-stateless_<version>_linux_amd64.deb
 ```
 
-### 2. Configure `/etc/default/acme-stateless`
+This installs `/usr/bin/acme-stateless`, `/lib/systemd/system/acme-stateless.service`, and `/etc/default/acme-stateless`.
 
-Set `chmod 0600 /etc/default/acme-stateless` if storing database credentials in `ACME_STORAGE_DSN`:
+### 2. Configure Storage DSN Secrets (`systemd-creds`)
 
-#### Example: Mail Server (Postfix + Dovecot)
+When using a remote database DSN (`mysql://user:pass@...`), avoid storing plaintext passwords in `/etc/default/acme-stateless`. Instead, encrypt the DSN using `systemd-creds` so systemd mounts it read-only (`0400`) inside `$CREDENTIALS_DIRECTORY/storage-dsn` at runtime:
+
 ```bash
-ACME_STORAGE_DSN="mysql://acme:secret@tcp(db.internal:3306)/acme"
+# Create the encrypted credential store directory
+sudo mkdir -p /etc/credstore.encrypted
+sudo chmod 700 /etc/credstore.encrypted
+
+# Encrypt your MySQL/MariaDB DSN into the credential expected by acme-stateless.service
+printf 'mysql://acme:secret@tcp(db.internal:3306)/acme' \
+  | sudo systemd-creds encrypt - /etc/credstore.encrypted/acme-stateless.storage-dsn
+```
+
+*(If no systemd credential is present, the service automatically falls back to `ACME_STORAGE_DSN` in `/etc/default/acme-stateless`, which defaults to `file:///var/lib/acme-stateless`.)*
+
+### 3. Configure `/etc/default/acme-stateless`
+
+#### Example: Mail Server (Postfix + Dovecot with Encrypted MySQL Credential)
+```bash
+# ACME_STORAGE_DSN is loaded from /etc/credstore.encrypted/acme-stateless.storage-dsn
 ACME_CERT_TAGS="env=prod,service=mail"
 ACME_OUT_DIR="/var/lib/acme-stateless/exported"
 ACME_RENEW_BEFORE="720h"
 ACME_RELOAD_CMD="systemctl reload postfix && systemctl reload dovecot"
 ```
 
-#### Example: Unbound DNS-over-TLS Server
+#### Example: Unbound DNS-over-TLS Server (Local Filesystem Storage)
 ```bash
 ACME_STORAGE_DSN="file:///var/lib/acme-stateless"
 ACME_CERT_TAGS="env=prod,service=dns"
@@ -259,23 +241,20 @@ ACME_RENEW_BEFORE="720h"
 ACME_RELOAD_CMD="chown -R unbound:unbound /var/lib/acme-stateless/exported && unbound-control reload"
 ```
 
-### 3. Enable and Start the Service
+### 4. Register Initial Domain & Start the Service
 
 ```bash
-# 1. Reload systemd unit definitions
-sudo systemctl daemon-reload
-
-# 2. Register your initial domain certificate in storage
+# 1. Register your initial domain certificate in storage
 sudo acme-stateless --storage "file:///var/lib/acme-stateless" \
   certificate:register https://example.com \
   -A "env=prod" \
   -t "env=prod,service=mail" \
   --out-dir /var/lib/acme-stateless/exported
 
-# 3. Enable and start the daemon
+# 2. Enable and start the daemon
 sudo systemctl enable --now acme-stateless.service
 
-# 4. Monitor renewal logs
+# 3. Monitor renewal logs
 sudo journalctl -u acme-stateless.service -f
 ```
 
@@ -333,3 +312,4 @@ End-to-end integration tests run completely offline against a local Pebble ACME 
 # Run account, certificate, and MySQL end-to-end tests
 make test-all
 ```
+
