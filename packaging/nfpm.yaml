@@ -1,0 +1,44 @@
+name: "${PKG_NAME}"
+arch: "${GOARCH}"
+platform: "linux"
+version: "${VERSION}"
+section: "net"
+priority: "optional"
+maintainer: "pbergman <pbergman@live.nl>"
+description: |
+  ACME Account & Stateless Challenge Manager (${VARIANT_DESC}).
+  Lets servers obtain and renew TLS certificates without running an HTTP server
+  or opening port 80.
+homepage: "https://github.com"
+license: "MIT"
+provides:
+  - acme-stateless
+conflicts:
+  - acme-stateless
+  - acme-stateless-mysql
+  - acme-stateless-all
+replaces:
+  - acme-stateless
+  - acme-stateless-mysql
+  - acme-stateless-all
+contents:
+  - src: "${BIN_PATH}"
+    dst: "/usr/bin/acme-stateless"
+    file_info:
+      mode: 0755
+  - src: "packaging/acme-stateless.service"
+    dst: "/lib/systemd/system/acme-stateless.service"
+    file_info:
+      mode: 0644
+  - src: "packaging/acme-stateless.default"
+    dst: "/etc/default/acme-stateless"
+    type: "config|noreplace"
+    file_info:
+      mode: 0600
+  - src: "README.md"
+    dst: "/usr/share/doc/${PKG_NAME}/README.md"
+    file_info:
+      mode: 0644
+scripts:
+  postinstall: "packaging/postinstall.sh"
+  preremove: "packaging/preremove.sh"

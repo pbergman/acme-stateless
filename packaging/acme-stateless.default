@@ -1,0 +1,17 @@
+# Fallback storage backend DSN when no systemd credential (storage-dsn) is configured.
+# For sensitive DSNs (e.g. mysql://user:pass@...), store the DSN in a systemd credential instead:
+#   sudo mkdir -p /etc/credstore.encrypted && sudo chmod 700 /etc/credstore.encrypted
+#   printf 'mysql://acme:secret@tcp(db.internal:3306)/acme' | sudo systemd-creds encrypt - /etc/credstore.encrypted/acme-stateless.storage-dsn
+ACME_STORAGE_DSN="file:///var/lib/acme-stateless"
+
+# Optional comma-separated tag filter for certificates managed by this node (e.g. "env=prod,service=mail")
+ACME_CERT_TAGS=""
+
+# Directory where renewed certificates are written (<out-dir>/<domain>/{fullchain.pem,privkey.pem})
+ACME_OUT_DIR="/var/lib/acme-stateless/exported"
+
+# Renew certificates expiring within this duration (default: 720h / 30 days)
+ACME_RENEW_BEFORE="720h"
+
+# Shell command executed after one or more certificates are renewed (e.g. "systemctl reload nginx")
+ACME_RELOAD_CMD=""

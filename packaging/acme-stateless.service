@@ -1,0 +1,47 @@
+[Unit]
+Description=ACME Stateless Certificate Renewal Daemon
+Documentation=https://github.com/pbergman/acme-stateless
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/acme-stateless
+
+# Fallback DSN when no systemd credential is loaded
+Environment="ACME_STORAGE_DSN=file:///var/lib/acme-stateless"
+Environment="ACME_RENEW_BEFORE=720h"
+
+# Optional: load DSN secret from /etc/credstore/acme-stateless.storage-dsn (plaintext)
+# or /etc/credstore.encrypted/acme-stateless.storage-dsn (systemd-creds encrypt)
+LoadCredential=storage-dsn:/etc/credstore/acme-stateless.storage-dsn
+LoadCredentialEncrypted=storage-dsn:/etc/credstore.encrypted/acme-stateless.storage-dsn
+
+ExecStart=/bin/sh -c 'DSN="$${ACME_STORAGE_DSN}"; \
+  if [ -r "$${CREDENTIALS_DIRECTORY}/storage-dsn" ]; then \
+    DSN="$${CREDENTIALS_DIRECTORY}/storage-dsn"; \
+  fi; \
+  exec /usr/bin/acme-stateless certificate:daemon \
+    --storage "$${DSN}" \
+    --tags "$${ACME_CERT_TAGS}" \
+    --out-dir "$${ACME_OUT_DIR}" \
+    --renew-before "$${ACME_RENEW_BEFORE}" \
+    --reload-cmd "$${ACME_RELOAD_CMD}" \
+    -vv'
+
+Restart=on-failure
+RestartSec=30s
+
+KillSignal=SIGTERM
+TimeoutStopSec=15s
+
+StateDirectory=acme-stateless
+StateDirectoryMode=0700
+
+NoNewPrivileges=no
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

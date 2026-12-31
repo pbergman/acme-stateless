@@ -6,8 +6,11 @@ BIN_MYSQL ?= ./bin/acme-stateless-mysql
 CONTAINER_RUNTIME ?= $(shell command -v docker 2>/dev/null || command -v podman 2>/dev/null)
 MYSQL_IMAGE ?= mariadb:11
 MYSQL_DSN ?=
+NFPM_PKG ?= github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+PKG_VERSION ?= 0.0.0-dev
+PKG_ARCH ?= $(shell go env GOARCH)
 
-.PHONY: build test-accounts test-certificates test-all build-mysql test-mysql
+.PHONY: build test-accounts test-certificates test-all build-mysql test-mysql package-deb
 
 build-mysql:
 	go build -tags mysql -o $(BIN_MYSQL) .
@@ -255,3 +258,39 @@ test-mysql: build-mysql
 	printf '\n\033[1;32m==> All MySQL storage tests passed!\033[0m\n'
 
 test-all: test-accounts test-certificates test-mysql
+
+package-deb:
+	@set -euo pipefail; \
+	$(call step_fn); \
+	TMP_DIR=$$(mktemp -d); \
+	trap 'rm -rf "$$TMP_DIR"' EXIT; \
+	mkdir -p dist; \
+	GOBIN="$$TMP_DIR" go install "$(NFPM_PKG)"; \
+	NFPM_BIN="$$TMP_DIR/nfpm"; \
+	\
+	build_deb() { \
+		local name="$$1"; \
+		local tags="$$2"; \
+		local desc="$$3"; \
+		local bin="$$TMP_DIR/$$name"; \
+		local cfg="$$TMP_DIR/nfpm-$$name.yaml"; \
+		step "Building $$name ($(PKG_ARCH))"; \
+		if [ -n "$$tags" ]; then \
+			CGO_ENABLED=0 GOOS=linux GOARCH="$(PKG_ARCH)" go build -trimpath -tags "$$tags" -o "$$bin" .; \
+		else \
+			CGO_ENABLED=0 GOOS=linux GOARCH="$(PKG_ARCH)" go build -trimpath -o "$$bin" .; \
+		fi; \
+		sed \
+			-e "s|\$${PKG_NAME}|$$name|g" \
+			-e "s|\$${VERSION}|$(PKG_VERSION)|g" \
+			-e "s|\$${GOARCH}|$(PKG_ARCH)|g" \
+			-e "s|\$${BIN_PATH}|$$bin|g" \
+			-e "s|\$${VARIANT_DESC}|$$desc|g" \
+			packaging/nfpm.yaml > "$$cfg"; \
+		"$$NFPM_BIN" package --config "$$cfg" --packager deb --target dist/; \
+	}; \
+	build_deb "acme-stateless" "" "file:// storage"; \
+	build_deb "acme-stateless-mysql" "no_file mysql" "mysql:// storage"; \
+	build_deb "acme-stateless-all" "memory mysql" "file://, memory://, and mysql:// storage"; \
+	printf '\n\033[1;32m==> Built .deb packages in dist/:\033[0m\n'; \
+	ls -lh dist/*.deb
