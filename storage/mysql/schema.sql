@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS `%s` (
+    `namespace`  VARCHAR(191) NOT NULL,
+    `name`       VARCHAR(191) NOT NULL,
+    `data`       LONGBLOB     NOT NULL,
+    `updated_at` TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (`namespace`, `name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

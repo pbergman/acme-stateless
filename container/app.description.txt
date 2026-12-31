@@ -1,0 +1,28 @@
+ACME Account & Stateless Challenge Manager
+
+This application lets any server obtain, renew, and manage its own TLS
+certificates without running an HTTP server, opening port 80, or requiring
+special challenge routing on that server.
+
+Because HTTP-01 challenge responses are completely stateless, a single edge
+reverse proxy (Caddy, Nginx, or Apache) can answer all challenges in memory
+while backend servers (such as Postfix/Dovecot mail servers or Unbound DNS)
+independently request and renew their own TLS certificates with zero HTTP
+services or per-domain forwarding rules.
+
+For stateless validation, register an ACME account first (account:register)
+and configure your edge web server to dynamically respond to requests for:
+
+  /.well-known/acme-challenge/<TOKEN>
+
+with:
+
+  <TOKEN>.<ACCOUNT_THUMBPRINT>
+
+where:
+
+  <TOKEN>               The challenge token supplied by the ACME server.
+  <ACCOUNT_THUMBPRINT>  The RFC 7638 JWK thumbprint of your registered ACME account.
+
+Run "${bin} proxy:template --help" to generate ready-to-use configurations
+for Caddy (Caddyfile or JSON), Nginx, or Apache.

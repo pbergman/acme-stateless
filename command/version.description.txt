@@ -1,0 +1,14 @@
+Displays the binary version, VCS commit revision, build timestamp, Go
+toolchain version, target OS/architecture, and any compiled build tags
+(such as 'mysql' or 'memory') embedded via runtime/debug.BuildInfo.
+
+Examples:
+
+  # Print human-readable version and build metadata
+  ${bin} version
+
+  # Print only the version string
+  ${bin} version --short
+
+  # Output full build metadata as JSON
+  ${bin} version --json

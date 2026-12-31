@@ -1,0 +1,35 @@
+Account selection:
+
+  Select a single target account using --kid (-k) or --select (-s). If
+  multiple accounts match --select, the command exits with an error so you
+  can narrow the selection.
+
+Supported updates (can be combined):
+
+  Contacts (--email / -e, --clear-email):
+    Updates the account's mailto: contact list at the ACME CA (replaces
+    existing contacts). Pass --clear-email to remove all contacts.
+
+  Key rollover (--rollover-key, --new-key, --algorithm / -a):
+    Generates a new private key (or loads an existing raw private key PEM via
+    --new-key) and performs an ACME keyChange rollover at the CA, then updates
+    storage.
+
+  Local tags (--tags / -t, --remove-tag):
+    Adds, updates, or removes key-value tags on the stored record without
+    contacting the CA unless other CA changes are also requested.
+
+Examples:
+
+  # Update contact email on the production account
+  ${bin} account:update -s "env=prod" -e security@example.com
+
+  # Rotate the account private key using a freshly generated ECDSA P-384 key
+  ${bin} account:update -s "env=prod" --rollover-key -a ecdsa-p384
+
+  # Roll over to an existing raw private key file and update tags
+  ${bin} account:update -k https://acme-v02.api.letsencrypt.org/acme/acct/123456 \
+    --new-key next-account.key -t "rotated=2026-12"
+
+  # Update local tags only (offline)
+  ${bin} account:update -s "env=staging" -t "owner=platform" --remove-tag legacy

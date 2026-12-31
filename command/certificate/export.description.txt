@@ -1,0 +1,26 @@
+Export modes:
+
+  Portable PEM bundle (default or --out / -o):
+    Outputs a self-contained PEM containing certificate metadata, the PKCS#8
+    private key, and the full X.509 certificate chain for a single certificate.
+    Writes to stdout by default, or atomically to --out (-o) with 0600
+    permissions.
+
+  Service PEM files (--out-dir or --cert-file + --key-file):
+    Extracts standard fullchain.pem (0644) and privkey.pem (0600) files for
+    web servers, mail servers, or DNS resolvers. Pass --out-dir to export all
+    matching certificates into <out-dir>/<domain>/.
+
+Examples:
+
+  # Export a portable certificate backup bundle to a 0600 PEM file
+  ${bin} certificate:export example.com -o example.com.bundle.pem
+
+  # Export standard fullchain.pem and privkey.pem for Nginx or Postfix
+  ${bin} certificate:export mail.example.com \
+    --cert-file /etc/ssl/mail/fullchain.pem \
+    --key-file /etc/ssl/mail/privkey.pem \
+    --reload-cmd "systemctl reload postfix"
+
+  # Materialize all production certificates from MySQL/Redis storage onto disk
+  ${bin} certificate:export -t "env=prod" --out-dir /etc/ssl/acme

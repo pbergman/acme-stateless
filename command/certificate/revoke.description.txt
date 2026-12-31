@@ -1,0 +1,28 @@
+Revocation signing and account fallback:
+
+  By default, the revocation request is signed using the ACME account key bound
+  to the certificate in storage. If that ACME account has already been deleted
+  or deactivated, pass --use-cert-key to sign the revocation directly with the
+  certificate's own private key (RFC 8555 section 7.6).
+
+Revocation reasons (--reason / -r):
+
+  unspecified              No specific reason given (default).
+  key-compromise           The certificate's private key has been compromised.
+  affiliation-changed      Subject name or organizational details changed.
+  superseded               Replaced by a newly issued certificate.
+  cessation-of-operation   Domain or service is permanently decommissioned.
+
+Confirmation and storage cleanup:
+
+  Revocation is permanent and immediately invalidates the certificate. You
+  will be prompted to confirm each certificate unless --force (-f) is passed.
+  Pass --delete (-d) to also remove the record from storage after revocation.
+
+Examples:
+
+  # Revoke a superseded certificate and remove it from storage
+  ${bin} certificate:revoke old.example.com --reason superseded --delete
+
+  # Revoke a compromised certificate using its own private key without prompting
+  ${bin} certificate:revoke compromised.example.com --reason key-compromise --use-cert-key -f

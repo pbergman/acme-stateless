@@ -1,0 +1,34 @@
+Smart-sleep scheduling:
+
+  After checking all matching certificates in storage, the daemon computes the
+  earliest renewal deadline (NotAfter - --renew-before) and sleeps dynamically
+  until that moment—clamped between 1 minute and --max-interval (default: 12h)
+  so certificates added later to shared storage are still discovered promptly.
+
+  If a renewal fails (for example due to a transient CA or network outage), the
+  daemon logs the error and retries after --retry-interval (default: 1h).
+
+Disk output and reload hooks:
+
+  Renewed bundles are saved back into --storage. Pass --out-dir (-o) or
+  --cert-file + --key-file to export updated PEM files atomically on renewal,
+  and --reload-cmd to reload dependent services once per sweep.
+
+Graceful shutdown:
+
+  Responds cleanly to SIGINT and SIGTERM so systemd service restarts or stops
+  never interrupt an active file write or hook execution.
+
+Examples:
+
+  # Watch all production certificates in storage and reload Nginx on renewal
+  ${bin} certificate:daemon -t "env=prod" \
+    --out-dir /etc/ssl/acme \
+    --reload-cmd "systemctl reload nginx"
+
+  # Manage a single mail server certificate in a systemd service
+  ${bin} certificate:daemon mail.example.com \
+    --cert-file /etc/ssl/mail/fullchain.pem \
+    --key-file /etc/ssl/mail/privkey.pem \
+    --reload-cmd "systemctl reload postfix" \
+    --reload-cmd "systemctl reload dovecot"

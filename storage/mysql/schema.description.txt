@@ -1,0 +1,27 @@
+Schema management options:
+
+  By default, connects to the mysql:// DSN configured via -S / --storage and
+  executes CREATE TABLE IF NOT EXISTS for the storage table (default:
+  'acme_storage', or overridden via ?table=<name> or --table).
+
+  Supported DSN formats (native go-sql-driver/mysql syntax after mysql://):
+    mysql://user:pass@tcp(127.0.0.1:3306)/acme
+    mysql://user:pass@tcp(127.0.0.1:3306)/acme?table=custom_acme_store
+    mysql://user:pass@unix(/var/run/mysqld/mysqld.sock)/acme
+
+  Pass --dump to output the SQL DDL statements to stdout offline so you can
+  review or apply them through your own database migration pipeline.
+
+  Pass --drop to issue DROP TABLE IF EXISTS before creating the table. You
+  will be prompted to confirm unless --force (-f) is passed.
+
+Examples:
+
+  # Create the default 'acme_storage' table in MySQL
+  ${bin} -S "mysql://acme:secret@tcp(127.0.0.1:3306)/acme" storage:mysql:schema
+
+  # Print DDL SQL to stdout without connecting to a database
+  ${bin} -S "mysql://acme:secret@tcp(127.0.0.1:3306)/acme" storage:mysql:schema --dump --table custom_acme_store
+
+  # Drop and recreate the table without prompting
+  ${bin} -S "mysql://acme:secret@tcp(127.0.0.1:3306)/acme" storage:mysql:schema --drop -f

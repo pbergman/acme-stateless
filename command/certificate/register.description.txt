@@ -1,0 +1,53 @@
+Account binding:
+
+  Select the ACME account to bind to this certificate using --kid (-k) or
+  --account-tags (-A). The first <domain> argument becomes the primary
+  identifier in storage and remains bound to that account KID for future
+  certificate:renew runs.
+
+  If the primary domain is already registered in storage, the command exits
+  with an error unless --force (-f) is specified.
+
+Key algorithms (--algorithm / -a):
+
+  ecdsa-p256   Generate an ECDSA P-256 elliptic curve key (recommended).
+               Provides excellent security, smaller keys, and better
+               performance.
+
+  ecdsa-p384   Generate an ECDSA P-384 elliptic curve key.
+               Offers a higher security level than P-256 with a slight
+               performance overhead.
+
+  rsa-2048     Generate a 2048-bit RSA key.
+               Widely compatible and suitable for legacy environments.
+
+  rsa-4096     Generate a 4096-bit RSA key.
+               Provides stronger RSA security but with larger keys and
+               slower cryptographic operations.
+
+Output, dry-run, and reload hooks:
+
+  By default, the certificate bundle (leaf, intermediate chain, private key,
+  and metadata) is saved into your configured --storage backend.
+
+  Pass --out-dir (-o) to also write <out-dir>/<domain>/{fullchain.pem,privkey.pem},
+  or --cert-file + --key-file to write to custom paths (with 0600 permissions on
+  the private key). --reload-cmd can be repeated to run multiple commands.
+
+  Pass --dump to print the portable PEM bundle to stdout without saving to
+  storage, or --dry-run (-n) to simulate validation without contacting the CA.
+
+Examples:
+
+  # Register a new domain bound to the 'prod' ACME account
+  ${bin} certificate:register example.com www.example.com -A "env=prod" -t "service=web"
+
+  # Register a mail server certificate, write PEM files, and reload services
+  ${bin} certificate:register mail.example.com -A "env=prod" \
+    --cert-file /etc/ssl/mail/fullchain.pem \
+    --key-file /etc/ssl/mail/privkey.pem \
+    --reload-cmd "systemctl reload postfix" \
+    --reload-cmd "systemctl reload dovecot"
+
+  # Simulate registration without contacting the CA or writing files
+  ${bin} certificate:register example.com -A "env=prod" --dry-run

@@ -1,0 +1,43 @@
+Selection and input modes:
+
+  By default, queries certificates stored in --storage. Filter by passing
+  one or more primary <domain> arguments and/or --tags (-t).
+
+  Pass --file (-i) with a file path (or '-' for stdin) to inspect either a
+  portable certificate PEM bundle or a standard X.509 fullchain.pem file
+  offline without touching storage.
+
+Output formats:
+
+  Default: Renders a horizontal table with column headers on the first row
+  and one row per matching certificate.
+
+  --json (-j): Outputs machine-readable JSON for scripts and automation.
+
+  --format (-f): Formats each matching record using Go's text/template
+  engine (with a trailing newline added automatically).
+
+Available template fields:
+
+  .PrimaryDomain, .Domains, .AccountKID, .Directory, .SerialNumber,
+  .Issuer, .NotBefore, .NotAfter, .ExpiresIn, .Tags, .CreatedAt, .UpdatedAt
+
+Available template helpers:
+
+  default <fallback> <value>  Returns fallback when value is empty/zero
+  format_tags <tags>          Formats tags as sorted 'k=v;...' pairs (or '-')
+  join <slice> <sep>          Joins a string slice with separator
+
+Examples:
+
+  # List all stored certificates as a table
+  ${bin} certificate:inspect
+
+  # Filter stored certificates by tag and output as JSON
+  ${bin} certificate:inspect -t "env=prod" -j
+
+  # Print domain and remaining validity for each stored certificate
+  ${bin} certificate:inspect -f '{{.PrimaryDomain}} expires in {{.ExpiresIn}}'
+
+  # Inspect a standalone fullchain.pem or exported bundle file
+  ${bin} certificate:inspect -i /etc/ssl/mail/fullchain.pem

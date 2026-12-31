@@ -1,0 +1,34 @@
+Supported input modes:
+
+  1. Portable certificate bundle (<file> or '-' for stdin):
+     Restores certificate metadata, private key, and full X.509 chain offline
+     without contacting the CA. Any --tags (-t) flags are merged onto the
+     imported record.
+
+  2. Raw certificate and private key files (--cert-file + --key-file):
+     Migrates existing PEM files (such as from Certbot or Lego) into storage
+     by binding them to an ACME account selected via --kid (-k) or
+     --account-tags (-A). Validates that the private key matches the leaf
+     certificate before saving.
+
+Overwrite and dry-run behavior:
+
+  If a certificate for the same primary domain already exists in storage, you
+  are prompted to confirm before overwriting unless --force (-f) is passed.
+
+  Pass --dump to print the resulting portable PEM bundle to stdout without
+  writing to storage.
+
+Examples:
+
+  # Import a portable certificate backup bundle
+  ${bin} certificate:import example.com.bundle.pem
+
+  # Migrate existing fullchain.pem and privkey.pem bound to the 'prod' account
+  ${bin} certificate:import \
+    --cert-file /etc/letsencrypt/live/example.com/fullchain.pem \
+    --key-file /etc/letsencrypt/live/example.com/privkey.pem \
+    -A "env=prod" -t "service=web"
+
+  # Preview portable bundle output from stdin without saving
+  cat example.com.bundle.pem | ${bin} certificate:import - --dump

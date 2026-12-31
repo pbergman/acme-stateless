@@ -1,0 +1,25 @@
+Account selection:
+
+  Select the ACME account whose RFC 7638 JWK thumbprint will be embedded in
+  the proxy configuration using --kid (-k) or --tags (-t), or pass
+  --thumbprint directly to generate snippets offline without storage access.
+
+Supported formats (<format>):
+
+  caddyfile   Caddyfile handle block for /.well-known/acme-challenge/*
+  caddy-json  Caddy JSON route object (for Caddy Admin API)
+  nginx       Nginx regex location block returning 200 "<token>.<thumbprint>"
+  apache      Apache HTTPD LocationMatch block returning 200 "<token>.<thumbprint>"
+
+Examples:
+
+  # Print a Caddyfile snippet for the production account
+  ${bin} proxy:template caddyfile -t "env=prod"
+
+  # Write an Nginx snippet directly to disk and reload Nginx
+  ${bin} proxy:template nginx -t "env=prod" \
+    -o /etc/nginx/snippets/acme-stateless.conf \
+    --reload-cmd "systemctl reload nginx"
+
+  # Generate a Caddy JSON route offline from a known thumbprint
+  ${bin} proxy:template caddy-json --thumbprint "<thumbprint>"

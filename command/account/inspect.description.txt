@@ -1,0 +1,47 @@
+Reads from a standalone portable account PEM or raw private key file (or '-'
+for stdin), or queries accounts in storage using --kid (-k) and/or --tags (-t).
+Multiple --kid flags and comma-separated --tags pairs can be combined to
+broaden the selection.
+
+When inspecting a raw private key file, pass --directory (-d) to look up its
+existing account metadata (KID and status) from the ACME CA; otherwise only
+the JWK thumbprint is computed offline.
+
+Output formats:
+
+  Default: Renders a horizontal table with column headers on the first row
+  and one row per matching account.
+
+  --json (-j): Outputs machine-readable JSON for scripts and automation.
+
+  --format (-f): Formats each matching record using Go's text/template
+  engine (with a trailing newline added automatically).
+
+Available template fields:
+
+  .KID, .Directory, .Status, .Thumbprint, .Tags, .CreatedAt, .UpdatedAt
+
+Available template helpers:
+
+  default <fallback> <value>  Returns fallback when value is empty/zero
+  format_tags <tags>          Formats tags as sorted 'k=v;...' pairs (or '-')
+
+Examples:
+
+  # List all accounts in storage as a table
+  ${bin} account:inspect
+
+  # Filter stored accounts by tags and output as JSON
+  ${bin} account:inspect -t "env=prod,ca=letsencrypt" -j
+
+  # Print only the JWK thumbprint (useful for stateless HTTP-01 setup)
+  ${bin} account:inspect -t "env=prod" -f '{{.Thumbprint}}'
+
+  # Custom output using built-in template helpers
+  ${bin} account:inspect -f '{{.KID | default "offline"}} [{{format_tags .Tags}}]'
+
+  # Inspect a standalone portable account PEM file
+  ${bin} account:inspect backup.pem
+
+  # Inspect a raw private key and enrich metadata from Let's Encrypt
+  ${bin} account:inspect account.key -d https://acme-v02.api.letsencrypt.org/directory

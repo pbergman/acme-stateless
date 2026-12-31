@@ -1,0 +1,37 @@
+Target selection:
+
+  When no <domain> arguments or --tags (-t) are given, all registered
+  certificates in storage are checked. You can narrow selection by passing
+  one or more primary domain names and/or --tags (-t).
+
+  Each certificate automatically renews using the ACME account KID bound to
+  it during certificate:register, preserving all existing SANs and tags.
+
+Renewal window and key algorithm:
+
+  A certificate is renewed when its remaining validity is less than or equal
+  to --renew-before (default: 720h / 30 days), unless --force (-f) is passed.
+
+  By default, renewal generates a fresh private key using the same algorithm
+  as the existing certificate. Pass --algorithm (-a) to switch algorithms.
+
+Disk output and reload hooks:
+
+  Renewed bundles are saved back into --storage. If --out-dir (-o) or
+  --cert-file + --key-file are set, updated PEM files are written atomically
+  to disk. --reload-cmd runs once after all due certificates have renewed.
+
+Examples:
+
+  # Check all stored certificates and renew any expiring within 30 days
+  ${bin} certificate:renew --out-dir /etc/ssl/acme --reload-cmd "systemctl reload nginx"
+
+  # Force renewal of a specific certificate and export PEM files
+  ${bin} certificate:renew mail.example.com --force \
+    --cert-file /etc/ssl/mail/fullchain.pem \
+    --key-file /etc/ssl/mail/privkey.pem \
+    --reload-cmd "systemctl reload postfix" \
+    --reload-cmd "systemctl reload dovecot"
+
+  # Preview which certificates would renew without contacting the CA
+  ${bin} certificate:renew --dry-run

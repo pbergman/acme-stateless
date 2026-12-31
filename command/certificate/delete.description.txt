@@ -1,0 +1,18 @@
+Local storage removal:
+
+  Deletes matching certificate records from your configured --storage backend
+  without revoking them at the Certificate Authority. To revoke a certificate
+  at the CA before removing it, use certificate:revoke --delete instead.
+
+Confirmation:
+
+  You will be prompted to confirm each matching certificate unless --force (-f)
+  is specified.
+
+Examples:
+
+  # Delete a staging certificate from storage (prompts for confirmation)
+  ${bin} certificate:delete -t "env=staging"
+
+  # Delete a specific domain certificate without prompting
+  ${bin} certificate:delete old.example.com -f

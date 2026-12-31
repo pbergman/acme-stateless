@@ -1,0 +1,16 @@
+Account selection and output:
+
+  Select the target account using --kid (-k) or --tags (-t). If multiple
+  accounts match, the command exits with an error so you can narrow the
+  selection.
+
+  By default, the PEM is written to stdout. Pass --out (-o) to write directly
+  to a file created with restrictive 0600 permissions.
+
+Examples:
+
+  # Export the production account to a 0600 PEM file
+  ${bin} account:export -t "env=prod" -o prod-account.pem
+
+  # Export by exact KID to stdout
+  ${bin} account:export -k https://acme-v02.api.letsencrypt.org/acme/acct/123456

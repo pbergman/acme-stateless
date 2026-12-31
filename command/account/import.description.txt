@@ -1,0 +1,37 @@
+Supported input formats (auto-detected from file or '-' for stdin):
+
+  1. Portable account PEM: Restores account metadata (KID, directory URL,
+     status, tags) and the private key offline without contacting the CA. Any
+     --tags (-t) flags are merged onto the imported record.
+
+  2. Raw private key PEM (PKCS#8, SEC1 EC, or PKCS#1 RSA): Queries the ACME CA
+     at --directory (-d) to look up the existing account for that key and saves
+     it as a portable account record.
+
+Overwrite and dry-run behavior:
+
+  If an account with the same KID already exists, you are prompted to confirm
+  before overwriting unless --force (-f) is passed.
+
+  Pass --dump to print the resulting portable PEM to stdout without writing
+  to storage.
+
+ACME directory endpoints (--directory / -d):
+
+  Let's Encrypt (Production)  https://acme-v02.api.letsencrypt.org/directory
+  Let's Encrypt (Staging)     https://acme-staging-v02.api.letsencrypt.org/directory
+  ZeroSSL (Production)        https://acme.zerossl.com/v2/DV90
+
+Use a staging endpoint when testing; staging issues untrusted certificates
+but offers much higher rate limits than production.
+
+Examples:
+
+  # Import a portable account backup file
+  ${bin} account:import backup.pem
+
+  # Import a raw private key and fetch its account metadata from Let's Encrypt
+  ${bin} account:import account.key -t "env=prod,ca=letsencrypt"
+
+  # Preview the portable PEM from stdin without saving to storage
+  cat account.key | ${bin} account:import - --dump

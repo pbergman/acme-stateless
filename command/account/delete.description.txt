@@ -1,0 +1,25 @@
+Local removal vs. CA deactivation:
+
+  By default, only the local record in storage is deleted. The account
+  remains active at the ACME CA and can be re-imported later if you have
+  a portable PEM backup or the raw private key.
+
+  Pass --deactivate to permanently deactivate the account at the ACME CA
+  before removing it from storage. Deactivation is irreversible—the CA will
+  no longer accept requests signed with that account key.
+
+Confirmation:
+
+  You will be prompted to confirm each matching account unless --force (-f)
+  is specified.
+
+Examples:
+
+  # Delete a staging account from local storage (prompts for confirmation)
+  ${bin} account:delete -t "env=staging"
+
+  # Delete by exact KID without prompting
+  ${bin} account:delete -k https://acme-v02.api.letsencrypt.org/acme/acct/123456 -f
+
+  # Permanently deactivate an account at the CA and remove it from storage
+  ${bin} account:delete -k https://acme-v02.api.letsencrypt.org/acme/acct/123456 --deactivate

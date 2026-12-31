@@ -1,0 +1,62 @@
+Key and output options:
+
+  By default, a fresh private key is generated using --algorithm (-a). Pass
+  --key (-k) to register an existing raw private key PEM (or '-' for stdin)
+  instead.
+
+  Pass --dump to print the resulting portable PEM to stdout without saving
+  to storage.
+
+External Account Binding (--eab-kid & --eab-hmac):
+
+  Some Certificate Authorities (such as ZeroSSL and Google Trust Services)
+  require External Account Binding to link your ACME account to a provider
+  account. Let's Encrypt does not use EAB.
+
+  --eab-kid   Key Identifier issued by your CA (passed verbatim).
+  --eab-hmac  Base64url-encoded HMAC key issued alongside the KID (passed
+              verbatim without transformation).
+
+  Where to obtain EAB credentials:
+
+    ZeroSSL                Developer Dashboard -> "EAB Credentials for ACME Clients"
+                           (https://app.zerossl.com/developer)
+    Google Trust Services  gcloud publicca external-account-keys create
+
+Key algorithms (--algorithm / -a):
+
+  ecdsa-p256   Generate an ECDSA P-256 elliptic curve key (recommended).
+               Provides excellent security, smaller keys, and better
+               performance.
+
+  ecdsa-p384   Generate an ECDSA P-384 elliptic curve key.
+               Offers a higher security level than P-256 with a slight
+               performance overhead.
+
+  rsa-2048     Generate a 2048-bit RSA key.
+               Widely compatible and suitable for legacy environments.
+
+  rsa-4096     Generate a 4096-bit RSA key.
+               Provides stronger RSA security but with larger keys and
+               slower cryptographic operations.
+
+  Unless compatibility with older systems is required, ecdsa-p256 is the
+  recommended choice.
+
+ACME directory endpoints (--directory / -d):
+
+  Let's Encrypt (Production)  https://acme-v02.api.letsencrypt.org/directory
+  Let's Encrypt (Staging)     https://acme-staging-v02.api.letsencrypt.org/directory
+  ZeroSSL (Production)        https://acme.zerossl.com/v2/DV90
+
+Examples:
+
+  # Register a new account on Let's Encrypt with contact email and tags
+  ${bin} account:register --agree-tos -e admin@example.com -t "env=prod,ca=letsencrypt"
+
+  # Register a staging account and preview the portable PEM without saving
+  ${bin} account:register --agree-tos -d https://acme-staging-v02.api.letsencrypt.org/directory --dump
+
+  # Register on ZeroSSL using External Account Binding (EAB)
+  ${bin} account:register --agree-tos -d https://acme.zerossl.com/v2/DV90 \
+    --eab-kid "<kid>" --eab-hmac "<base64url-hmac>" -t "env=prod,ca=zerossl"
