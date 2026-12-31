@@ -10,6 +10,8 @@ import (
 	"encoding/pem"
 	"strings"
 	"testing"
+
+	"github.com/pbergman/acme-stateless/pemutil"
 )
 
 func TestMarshalAndUnmarshalPEM_MultiBlockChain(t *testing.T) {
@@ -65,7 +67,7 @@ func TestUnmarshalPEM_AlternativeKeyFormats(t *testing.T) {
 		AccountKID:    "https://letsencrypt.org",
 		Directory:     "https://letsencrypt.org",
 	}
-	if err := pemutils.EncodeGobBlock(&metaBuf, pemMetaBlockType, meta); err != nil {
+	if err := pemutil.EncodeGobBlock(&metaBuf, pemMetaBlockType, meta); err != nil {
 		t.Fatalf("EncodeGobBlock: %v", err)
 	}
 
@@ -119,7 +121,7 @@ func TestUnmarshalPEM_MissingBlocks(t *testing.T) {
 	chainPEM, key := mustChainPEM(t, []string{"example.com"}, "example.com")
 
 	var keyOnly bytes.Buffer
-	_ = pemutils.EncodePrivateKey(&keyOnly, key)
+	_ = pemutil.EncodePrivateKey(&keyOnly, key)
 
 	if _, err := UnmarshalPEM(&keyOnly); err == nil {
 		t.Error("expected error when metadata and certificate blocks are missing")
