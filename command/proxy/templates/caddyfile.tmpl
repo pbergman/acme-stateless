@@ -1,0 +1,5 @@
+# ACME stateless HTTP-01 challenge responder{{ if .KID }} (Account KID: {{ .KID }}){{ end }}
+handle /.well-known/acme-challenge/* {
+    header Content-Type "text/plain; charset=utf-8"
+    respond "{http.request.uri.path.file}.{{ .Thumbprint }}" 200
+}

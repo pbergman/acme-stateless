@@ -1,0 +1,5 @@
+# ACME stateless HTTP-01 challenge responder{{ if .KID }} (Account KID: {{ .KID }}){{ end }}
+location ~ ^/\.well-known/acme-challenge/([A-Za-z0-9_-]+)$ {
+    default_type "text/plain; charset=utf-8";
+    return 200 "$1.{{ .Thumbprint }}";
+}

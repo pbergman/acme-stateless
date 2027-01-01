@@ -1,0 +1,14 @@
+# ACME stateless HTTP-01 challenge responder {{ if .KID }} (Account KID: {{ .KID }}){{ end }}
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^/\.well-known/acme-challenge/([A-Za-z0-9_-]+)$ - [E=ACME_TOKEN:$1,L]
+</IfModule>
+
+<LocationMatch "^/\.well-known/acme-challenge/[A-Za-z0-9_-]+$">
+ForceType "text/plain; charset=utf-8"
+<IfModule mod_headers.c>
+    Header always set Content-Type "text/plain; charset=utf-8"
+</IfModule>
+# Requires mod_asis or CGI/Lua/PHP handler if not using mod_rewrite + ErrorDocument:
+ErrorDocument 200 "%{env:ACME_TOKEN}.{{ .Thumbprint }}"
+</LocationMatch>

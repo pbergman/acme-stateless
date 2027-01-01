@@ -1,0 +1,22 @@
+{
+    "match": [
+        {
+            "path": ["/.well-known/acme-challenge/*"]
+        }
+    ],
+    "handle": [
+        {
+            "handler": "headers",
+            "response": {
+                "set": {
+                    "Content-Type": ["text/plain; charset=utf-8"]
+                }
+            }
+        },
+        {
+            "handler": "static_response",
+            "status_code": 200,
+            "body": "{http.request.uri.path.file}.{{ .Thumbprint }}"
+        }
+    ]
+}

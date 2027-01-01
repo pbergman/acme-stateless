@@ -1,25 +1,26 @@
-Account selection:
+Because HTTP-01 validation requires returning "<TOKEN>.<ACCOUNT_THUMBPRINT>"
+for any request to "/.well-known/acme-challenge/<TOKEN>", your edge proxy
+can answer all ACME challenges statically in memory—without sharing a
+webroot filesystem or running challenge servers on backend nodes.
 
-  Select the ACME account whose RFC 7638 JWK thumbprint will be embedded in
-  the proxy configuration using --kid (-k) or --tags (-t), or pass
-  --thumbprint directly to generate snippets offline without storage access.
+Account Selection:
+  By default, resolves the ACME account from storage (filtered by --kid or
+  --tags). If your edge proxy does not have access to account storage, pass
+  --thumbprint (-T) directly to render the configuration offline.
 
-Supported formats (<format>):
-
-  caddyfile   Caddyfile handle block for /.well-known/acme-challenge/*
-  caddy-json  Caddy JSON route object (for Caddy Admin API)
-  nginx       Nginx regex location block returning 200 "<token>.<thumbprint>"
-  apache      Apache HTTPD LocationMatch block returning 200 "<token>.<thumbprint>"
+Supported Formats:
+  caddyfile   Caddyfile route handler block
+  caddy-json  Caddy JSON HTTP route object (for Caddy Admin API)
+  nginx       Nginx location block
+  apache      Apache httpd mod_rewrite / LocationMatch snippet
 
 Examples:
 
-  # Print a Caddyfile snippet for the production account
+  # Render a Caddyfile snippet from a stored account tagged 'env=prod'
   ${bin} proxy:template caddyfile -t "env=prod"
 
-  # Write an Nginx snippet directly to disk and reload Nginx
-  ${bin} proxy:template nginx -t "env=prod" \
-    -o /etc/nginx/snippets/acme-stateless.conf \
-    --reload-cmd "systemctl reload nginx"
+  # Render an Nginx snippet directly from a known JWK thumbprint (no storage needed)
+  ${bin} proxy:template nginx -T "<ACCOUNT_THUMBPRINT>" -o /etc/nginx/snippets/acme-stateless.conf
 
-  # Generate a Caddy JSON route offline from a known thumbprint
-  ${bin} proxy:template caddy-json --thumbprint "<thumbprint>"
+  # Render a Caddy JSON route for the Caddy Admin API
+  ${bin} proxy:template caddy-json -k "https://acme-v02.api.letsencrypt.org/acme/acct/12345"
