@@ -193,7 +193,7 @@ Install `acme-stateless` as a background renewal daemon on backend servers (Post
 
 ### 1. Install the `.deb` Package (Debian / Ubuntu)
 
-Download the `.deb` package matching your target architecture (`amd64` or `arm64`) and storage needs from [GitHub Releases](https://github.com):
+Download the `.deb` package matching your target architecture (`amd64` or `arm64`) and storage needs from [GitHub Releases](https://github.com/pbergman/acme-stateless/releases):
 
 * `acme-stateless_<version>_linux_<arch>.deb` — Local filesystem storage (`file://`)
 * `acme-stateless-mysql_<version>_linux_<arch>.deb` — MySQL / MariaDB storage (`mysql://`)
