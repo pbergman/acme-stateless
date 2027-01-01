@@ -1,7 +1,9 @@
-# Fallback storage backend DSN when no systemd credential (storage-dsn) is configured.
-# For sensitive DSNs (e.g. mysql://user:pass@...), store the DSN in a systemd credential instead:
-#   sudo mkdir -p /etc/credstore.encrypted && sudo chmod 700 /etc/credstore.encrypted
-#   printf 'mysql://acme:secret@tcp(db.internal:3306)/acme' | sudo systemd-creds encrypt - /etc/credstore.encrypted/acme-stateless.storage-dsn
+# Storage backend DSN (file:///var/lib/acme-stateless or mysql://user:pass@tcp(host:3306)/acme).
+# Hint: When using a mysql:// DSN with credentials, avoid storing plaintext passwords here.
+# Instead, encrypt the DSN with systemd-creds and override the service via `systemctl edit acme-stateless.service`:
+#   [Service]
+#   LoadCredentialEncrypted=storage-dsn:/etc/credstore.encrypted/acme-stateless.storage-dsn
+#   Environment="ACME_STORAGE_DSN=%d/storage-dsn"
 ACME_STORAGE_DSN="file:///var/lib/acme-stateless"
 
 # Optional comma-separated tag filter for certificates managed by this node (e.g. "env=prod,service=mail")

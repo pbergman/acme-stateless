@@ -205,21 +205,24 @@ sudo dpkg -i acme-stateless_<version>_linux_amd64.deb
 
 This installs `/usr/bin/acme-stateless`, `/lib/systemd/system/acme-stateless.service`, and `/etc/default/acme-stateless`.
 
-### 2. Configure Storage DSN Secrets (`systemd-creds`)
+### 2. Configure Storage DSN Secrets (systemd-creds)
 
-When using a remote database DSN (`mysql://user:pass@...`), avoid storing plaintext passwords in `/etc/default/acme-stateless`. Instead, encrypt the DSN using `systemd-creds` so systemd mounts it read-only (`0400`) inside `$CREDENTIALS_DIRECTORY/storage-dsn` at runtime:
+When using a remote database DSN (`mysql://user:pass@...`), avoid storing plaintext passwords in `/etc/default/acme-stateless`. Encrypt the DSN with systemd-creds and add a systemd drop-in override so the secret is mounted read-only (`0400`) inside `$CREDENTIALS_DIRECTORY/storage-dsn`
 
+#### 1. Create the encrypted credential file
 ```bash
 # Create the encrypted credential store directory
-sudo mkdir -p /etc/credstore.encrypted
-sudo chmod 700 /etc/credstore.encrypted
-
-# Encrypt your MySQL/MariaDB DSN into the credential expected by acme-stateless.service
+sudo install -d -m 700 /etc/credstore.encrypted
 printf 'mysql://acme:secret@tcp(db.internal:3306)/acme' \
   | sudo systemd-creds encrypt - /etc/credstore.encrypted/acme-stateless.storage-dsn
 ```
+#### 2. Add a systemd unit drop-in (sudo systemctl edit acme-stateless.service)
+```ini
+[Service]
+LoadCredentialEncrypted=storage-dsn:/etc/credstore.encrypted/acme-stateless.storage-dsn
+Environment="ACME_STORAGE_DSN=%d/storage-dsn"
+```
 
-*(If no systemd credential is present, the service automatically falls back to `ACME_STORAGE_DSN` in `/etc/default/acme-stateless`, which defaults to `file:///var/lib/acme-stateless`.)*
 
 ### 3. Configure `/etc/default/acme-stateless`
 
